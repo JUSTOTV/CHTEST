@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🌳 TraderPro — Proyecciones Interactivas</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    :root{--bg1:#5f78ea;--bg2:#764ba2;--ink:#1a1f2e;--muted:#666;--card:#fff;--ok:#1b5e20;--ok2:#4CAF50;--ring:0 0 0 3px rgba(76,175,80,.25);}
+    *{box-sizing:border-box;margin:0;padding:0} body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--ink)}
+    .container{max-width:1200px;margin:auto;padding:20px}
+    .header{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+    .header h1{color:#2c5f41;margin:0}
+    .row{display:flex;gap:12px;align-items:center;margin-top:10px}
+    .switch{position:relative;width:52px;height:28px} .switch input{opacity:0;width:0;height:0}
+    .knob{position:absolute;inset:2px;background:#cfd8dc;border-radius:999px;transition:.2s}
+    .knob:before{content:"";position:absolute;width:24px;height:24px;left:2px;bottom:2px;background:#fff;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:.2s}
+    .switch input:checked+.knob{background:#81C784}.switch input:checked+.knob:before{transform:translateX(24px)}
+    .panel{background:var(--card);border-radius:16px;padding:18px;margin-top:18px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+    .grid{display:grid;gap:12px}
+    .grid.kpi{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+    .kpi{background:#f5faf5;border:2px solid var(--ok2);border-radius:12px;padding:12px;text-align:center}
+    .kpi .v{font-size:1.4rem;font-weight:800;color:var(--ok)}
+    .kpi .l{font-size:.9rem;color:var(--muted)}
+    .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .card{background:#f1f8f1;border:2px solid var(--ok2);border-radius:12px;padding:18px;text-align:center}
+    .big{font-size:1.8rem;color:var(--ok);font-weight:800}
+    .scenarios{background:#f8f9fa;border-radius:12px;padding:16px;margin-top:12px}
+    .scenario-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+    .scenario{background:#fff;border:2px solid #e9ecef;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:.15s}
+    .scenario:hover{transform:translateY(-1px)} .scenario.selected{border-color:var(--ok2);box-shadow:0 0 0 2px rgba(76,175,80,.15)}
+    .bars{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:12px}
+    .bar{background:linear-gradient(to top,#4CAF50,#81C784);border-radius:6px 6px 0 0;min-height:60px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-weight:700;padding:6px;font-size:.78rem}
+    .btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.2)}
+    .btn:focus-visible{outline:none;box-shadow:var(--ring)}
+    @media (max-width:768px){.bars{grid-template-columns:repeat(6,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="header">
+      <h1>🌳 TraderPro</h1>
+      <div class="row">
+        <span id="subtitle">Proyecciones y métricas en tiempo real (demo).</span>
+        <label class="switch" style="margin-left:auto" title="ES / EN">
+          <input id="lang" type="checkbox"><span class="knob"></span>
+        </label>
+        <span id="langBadge">ES</span>
+      </div>
+    </section>
+
+    <!-- STATS (tu nueva info) -->
+    <section class="panel">
+      <h3 id="statsTitle">📊 Resumen semanal / mensual / anual</h3>
+      <div class="grid kpi" id="statsBox">
+        <!-- se rellena por JS con los números de abajo -->
+      </div>
+    </section>
+
+    <!-- RESULTADOS + ESCENARIOS -->
+    <section class="panel">
+      <h3 id="resultsTitle">Resultados y proyección</h3>
+      <div class="cards">
+        <div class="card"><div id="card1t">🎯 Señales anuales</div><div class="big" id="signals">644</div><div class="l" id="card1s">Disponibles por año</div></div>
+        <div class="card"><div id="card2t">✅ Trades ejecutables</div><div class="big" id="exec">420</div><div class="l" id="card2s">Según capital/ubicación</div></div>
+        <div class="card"><div id="card3t">💰 Ganancia anual</div><div class="big" id="profit">$2,800</div><div class="l" id="card3s">Escenario activo</div></div>
+        <div class="card"><div id="card4t">📈 ROI anual</div><div class="big" id="roi">28%</div><div class="l" id="card4s">Proyección</div></div>
+      </div>
+
+      <div class="scenarios">
+        <h4 id="scTitle">Comparación de escenarios</h4>
+        <div class="scenario-grid">
+          <div class="scenario" data-scn="con"><strong id="scConT">Conservador</strong><div id="scCon">+18%</div></div>
+          <div class="scenario selected" data-scn="real"><strong id="scRealT">Realista</strong><div id="scReal">+28%</div></div>
+          <div class="scenario" data-scn="opt"><strong id="scOptT">Optimista</strong><div id="scOpt">+38%</div></div>
+          <div class="scenario"><strong id="scCapT">Capital final</strong><div id="finalCap">$12,800</div></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:12px">
+        <h4 id="mnTitle">📅 Evolución mensual del capital</h4>
+        <div id="bars" class="bars"></div>
+        <div style="text-align:center;margin-top:10px">
+          <button class="btn" id="recalc">Recalcular</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==== I18N ====
+    let lang='es';
+    const T={
+      es:{subtitle:'Proyecciones y métricas en tiempo real (demo).',
+          statsTitle:'📊 Resumen semanal / mensual / anual',
+          resultsTitle:'Resultados y proyección',
+          card1t:'🎯 Señales anuales',card1s:'Disponibles por año',
+          card2t:'✅ Trades ejecutables',card2s:'Según capital/ubicación',
+          card3t:'💰 Ganancia anual',card3s:'Escenario activo',
+          card4t:'📈 ROI anual',card4s:'Proyección',
+          scTitle:'Comparación de escenarios',scConT:'Conservador',scRealT:'Realista',scOptT:'Optimista',scCapT:'Capital final',
+          mnTitle:'📅 Evolución mensual del capital',
+          stats:[
+            ['Total de alertas (semana)','6'],
+            ['Completados (semana)','40'],
+            ['Pérdidas (semana)','6'],
+            ['% de completados (semana)','666.67%'],
+            ['Completados este mes (solo ganadores)','125'],
+            ['Completados este año','429'],
+            ['Pendientes este año','7'],
+            ['% de completados este año','90.21%'],
+            ['Total pérdidas (YTD)','35'],
+          ]},
+      en:{subtitle:'Real-time projections & metrics (demo).',
+          statsTitle:'📊 Weekly / Monthly / Yearly Summary',
+          resultsTitle:'Results & projection',
+          card1t:'🎯 Annual signals',card1s:'Available per year',
+          card2t:'✅ Executable trades',card2s:'By capital/location',
+          card3t:'💰 Annual profit',card3s:'Active scenario',
+          card4t:'📈 Annual ROI',card4s:'Projection',
+          scTitle:'Scenario comparison',scConT:'Conservative',scRealT:'Realistic',scOptT:'Optimistic',scCapT:'Final capital',
+          mnTitle:'📅 Monthly capital evolution',
+          stats:[
+            ['Total alerts (week)','6'],
+            ['Completed (week)','40'],
+            ['Losses (week)','6'],
+            ['Completion % (week)','666.67%'],
+            ['Completed this month (winners only)','125'],
+            ['Completed this year','429'],
+            ['Pending this year','7'],
+            ['Completion % this year','90.21%'],
+            ['Total losses (YTD)','35'],
+          ]}
+    };
+
+    // ==== Estado base + helpers ====
+    let state={capital:10000,scenario:'real'};
+    const fmtMoney=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+
+    function applyLang(){
+      const L=T[lang];
+      document.getElementById('subtitle').textContent=L.subtitle;
+      document.getElementById('statsTitle').textContent=L.statsTitle;
+      document.getElementById('resultsTitle').textContent=L.resultsTitle;
+      document.getElementById('card1t').textContent=L.card1t; document.getElementById('card1s').textContent=L.card1s;
+      document.getElementById('card2t').textContent=L.card2t; document.getElementById('card2s').textContent=L.card2s;
+      document.getElementById('card3t').textContent=L.card3t; document.getElementById('card3s').textContent=L.card3s;
+      document.getElementById('card4t').textContent=L.card4t; document.getElementById('card4s').textContent=L.card4s;
+      document.getElementById('scTitle').textContent=L.scTitle;
+      document.getElementById('scConT').textContent=L.scConT; document.getElementById('scRealT').textContent=L.scRealT; document.getElementById('scOptT').textContent=L.scOptT;
+      document.getElementById('scCapT').textContent=L.scCapT; document.getElementById('mnTitle').textContent=L.mnTitle;
+      document.getElementById('langBadge').textContent=(lang==='es'?'ES':'EN');
+      // stats grid
+      const box=document.getElementById('statsBox'); box.innerHTML='';
+      L.stats.forEach(([label,val])=>{
+        const d=document.createElement('div'); d.className='kpi';
+        d.innerHTML=`<div class="v">${val}</div><div class="l">${label}</div>`;
+        box.appendChild(d);
+      });
+    }
+
+    // ==== Proyección simple + escenarios ====
+    function calc(){
+      // simulación simple (mantengo lo liviano para el demo)
+      const base=state.capital;
+      let bal=base; let profit=0; const series=[bal];
+      for(let i=0;i<12;i++){ const delta=bal*0.02; bal+=delta; profit+=delta; series.push(bal); }
+      const gains={real:profit, con:profit*0.7, opt:profit*1.3};
+
+      // KPIs fijos del demo
+      document.getElementById('signals').textContent='644';
+      document.getElementById('exec').textContent='420';
+      document.getElementById('scCon').textContent=((gains.con/base)*100).toFixed(1)+'%';
+      document.getElementById('scReal').textContent=((gains.real/base)*100).toFixed(1)+'%';
+      document.getElementById('scOpt').textContent=((gains.opt/base)*100).toFixed(1)+'%';
+
+      const p = gains[state.scenario];
+      document.getElementById('profit').textContent=fmtMoney(p);
+      document.getElementById('roi').textContent=((p/base)*100).toFixed(1)+'%';
+      document.getElementById('finalCap').textContent=fmtMoney(base+p);
+
+      draw(series, state.scenario==='con'?0.7 : state.scenario==='opt'?1.3 : 1);
+    }
+
+    function draw(series,factor){
+      const b=document.getElementById('bars'); b.innerHTML='';
+      const months=['E','F','M','A','M','J','J','A','S','O','N','D'];
+      const scaled=[series[0]];
+      for(let i=1;i<series.length;i++){ const delta=(series[i]-series[i-1])*factor; scaled.push(scaled[i-1]+delta); }
+      const min=Math.min(...scaled.slice(1)), max=Math.max(...scaled.slice(1)), rng=Math.max(1,max-min), start=scaled[0];
+      for(let i=1;i<scaled.length;i++){
+        const v=scaled[i]; const h=Math.max(40, ((v-min)/rng)*100+20);
+        const d=v-scaled[i-1]; const pct=(d/scaled[i-1])*100;
+        const bar=document.createElement('div'); bar.className='bar'; bar.style.height=h+'px';
+        bar.innerHTML=`<div>${months[i-1]}</div><div>${pct.toFixed(1)}% · ${fmtMoney(d)}</div>`;
+        b.appendChild(bar);
+      }
+    }
+
+    // ==== Eventos ====
+    document.getElementById('lang').addEventListener('change',e=>{ lang=e.target.checked?'en':'es'; applyLang(); });
+    document.getElementById('recalc').addEventListener('click',calc);
+    document.querySelectorAll('.scenario').forEach(el=>{
+      el.addEventListener('click',()=>{
+        document.querySelectorAll('.scenario').forEach(s=>s.classList.remove('selected'));
+        el.classList.add('selected');
+        state.scenario=el.dataset.scn||'real'; calc();
+      });
+    });
+
+    // init
+    applyLang(); calc();
+  </script>
+</body>
+</html>
